@@ -1,0 +1,490 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1.0">
+<title>QQ家园 - 争锋天下（复刻版）</title>
+<style>
+    *{margin:0;padding:0;box-sizing:border-box;font-family:"宋体", "Microsoft YaHei", sans-serif;}
+    body{background:#f0e6d2;font-size:14px;color:#333;max-width:600px;margin:0 auto;padding:8px;line-height:1.6;}
+    .header{background:#8b0000;color:#fff;padding:8px;text-align:center;border-radius:4px;margin-bottom:8px;}
+    .header h1{font-size:16px;font-weight:bold;}
+    .nav{background:#e8d8b8;border:1px solid #b8860b;padding:5px;margin-bottom:8px;border-radius:3px;}
+    .nav-item{display:inline-block;padding:3px 8px;color:#8b0000;text-decoration:none;margin:2px;cursor:pointer;border:1px solid #b8860b;border-radius:2px;}
+    .panel{background:#fff;border:1px solid #b8860b;padding:8px;margin-bottom:8px;border-radius:3px;}
+    .panel-title{font-weight:bold;color:#8b0000;border-bottom:1px solid #e8d8b8;padding-bottom:3px;margin-bottom:5px;}
+    .btn{display:block;padding:5px;text-align:center;color:#fff;background:#8b0000;border:none;border-radius:3px;cursor:pointer;margin:5px 0;}
+    .btn:hover{background:#a52a2a;}
+    .info-line{margin:3px 0;}
+    .red{color:#8b0000;}
+    .blue{color:#00008b;}
+    .purple{color:#800080;}
+    .gray{color:#666;}
+    .page{display:none;}
+    .page.active{display:block;}
+    .task-item{padding:3px;border-bottom:1px dashed #e8d8b8;}
+    .city-item{padding:4px;margin:3px 0;border:1px solid #e8d8b8;border-radius:2px;cursor:pointer;}
+    .city-item:hover{background:#f8f0e6;}
+</style>
+</head>
+<body>
+<!-- 头部 -->
+<div class="header">
+    <h1>QQ家园·争锋天下</h1>
+    <div class="gray">经典文字版 | 梦回2010</div>
+</div>
+
+<!-- 导航栏 -->
+<div class="nav">
+    <div class="nav-item" onclick="showPage('fendi')">🏯 我的封地</div>
+    <div class="nav-item" onclick="showPage('jiangjun')">🎖️ 招贤馆</div>
+    <div class="nav-item" onclick="showPage('zhanzheng')">⚔️ 征战</div>
+    <div class="nav-item" onclick="showPage('lianmeng')">🤝 联盟</div>
+    <div class="nav-item" onclick="showPage('shiji')">📜 市集</div>
+    <div class="nav-item" onclick="showPage('renwu')">📌 日常任务</div>
+</div>
+
+<!-- 玩家信息面板 -->
+<div class="panel">
+    <div class="panel-title">📋 主公信息</div>
+    <div class="info-line"><span class="red">主公名：</span><span id="username">逍遥主公</span></div>
+    <div class="info-line"><span class="red">等级：</span><span id="level">1</span>级（<span id="exp">0</span>/1000经验）</div>
+    <div class="info-line"><span class="red">兵力：</span><span id="bingli">500/500</span>（上限随封地等级提升）</div>
+    <div class="info-line"><span class="red">银两：</span><span id="yinliang">10000</span> | <span class="red">粮草：</span><span id="liangcao">20000</span></div>
+    <div class="info-line"><span class="red">战功：</span><span id="zhanGong">0</span> | <span class="red">声望：</span><span id="shengWang">0</span></div>
+    <div class="info-line"><span class="red">当前城池：</span><span id="city">新手村</span></div>
+</div>
+
+<!-- 封地页面 -->
+<div id="fendi" class="page active">
+    <div class="panel">
+        <div class="panel-title">🏯 我的封地（Lv.1）</div>
+        <button class="btn" onclick="zhaobing()">📢 征兵（消耗1000粮草 | 兵力+100）</button>
+        <button class="btn" onclick="shengjiFendi()">🏰 升级封地（消耗5000银两 | 解锁更多功能）</button>
+        <button class="btn" onclick="lingquFengLu()">💰 领取每日俸禄（银两+2000）</button>
+        <button class="btn" onclick="huifuBingLi()">❤️ 修复城墙（消耗5000粮草 | 兵力回满）</button>
+    </div>
+    <div class="panel">
+        <div class="panel-title">📊 封地资源产出</div>
+        <div class="info-line">银两每小时：1000（封地Lv.1）</div>
+        <div class="info-line">粮草每小时：2000（封地Lv.1）</div>
+        <div class="info-line">下次领取资源：1小时后</div>
+    </div>
+</div>
+
+<!-- 招贤馆页面 -->
+<div id="jiangjun" class="page">
+    <div class="panel">
+        <div class="panel-title">🎖️ 招贤馆（招募武将）</div>
+        <button class="btn" onclick="zhaomuLanJiang()">🔵 招募蓝将（消耗10000银两 | 攻击+500）</button>
+        <button class="btn" onclick="zhaomuZiJiang()">🟣 招募紫将（消耗50000银两 | 攻击+2000）</button>
+        <button class="btn" onclick="peiyangJiangJun()">⚡ 培养武将（消耗20000银两 | 全属性+10%）</button>
+        <button class="btn" onclick="checkJiangJun()">👨‍✈️ 查看我的武将</button>
+    </div>
+    <div class="panel">
+        <div class="panel-title">📋 武将列表（当前拥有）</div>
+        <div id="jiangjunList">暂无武将，快去招募吧！</div>
+    </div>
+</div>
+
+<!-- 征战页面 -->
+<div id="zhanzheng" class="page">
+    <div class="panel">
+        <div class="panel-title">⚔️ 州郡征战（体力：<span id="tili">100/100</span>）</div>
+        <div class="city-item" onclick="gongDa('青州·新手村', 10, 500)">
+            📍 青州·新手村（Lv.1）| 消耗10体力 | 奖励：银两500+战功50
+        </div>
+        <div class="city-item" onclick="gongDa('青州·临淄', 20, 2000)">
+            📍 青州·临淄（Lv.5）| 消耗20体力 | 奖励：银两2000+战功200（需等级5）
+        </div>
+        <div class="city-item" onclick="gongDa('兖州·濮阳', 30, 5000)">
+            📍 兖州·濮阳（Lv.10）| 消耗30体力 | 奖励：银两5000+战功500（需等级10）
+        </div>
+        <div class="city-item" onclick="gongDa('冀州·邺城', 50, 10000)">
+            📍 冀州·邺城（Lv.20）| 消耗50体力 | 奖励：银两10000+战功1000（需等级20）
+        </div>
+    </div>
+    <button class="btn" onclick="huifuTiLi()">❤️ 恢复体力（消耗1000银两 | 体力回满）</button>
+</div>
+
+<!-- 联盟页面 -->
+<div id="lianmeng" class="page">
+    <div class="panel">
+        <div class="panel-title">🤝 联盟系统</div>
+        <button class="btn" onclick="createLianMeng()">🏗️ 创建联盟（消耗100000银两 | 需等级10）</button>
+        <button class="btn" onclick="joinLianMeng()">➕ 加入联盟（选择推荐联盟：义薄云天）</button>
+        <button class="btn" onclick="lianMengTask()">📌 联盟任务（完成得联盟贡献）</button>
+        <button class="btn" onclick="lianMengTech()">🔬 联盟科技（消耗贡献 | 资源+10%）</button>
+    </div>
+    <div class="panel">
+        <div class="panel-title">📋 我的联盟</div>
+        <div id="lianmengInfo">暂未加入联盟</div>
+    </div>
+</div>
+
+<!-- 市集页面 -->
+<div id="shiji" class="page">
+    <div class="panel">
+        <div class="panel-title">📜 市集（交易资源）</div>
+        <button class="btn" onclick="maiLiangCao()">🌾 卖粮草（10000粮草=5000银两）</button>
+        <button class="btn" onclick="maiYinLiang()">💰 买粮草（5000银两=8000粮草）</button>
+        <button class="btn" onclick="maiZhanGong()">🎖️ 战功兑换（1000战功=10000银两）</button>
+        <button class="btn" onclick="maiShengWang()">🏆 声望兑换（1000声望=紫将碎片*1）</button>
+    </div>
+    <div class="panel">
+        <div class="panel-title">📊 市集汇率（每小时刷新）</div>
+        <div class="info-line">粮草 ↔ 银两：1:0.5</div>
+        <div class="info-line">战功 ↔ 银两：1:10</div>
+        <div class="info-line">声望 ↔ 紫将碎片：1000:1</div>
+    </div>
+</div>
+
+<!-- 日常任务页面 -->
+<div id="renwu" class="page">
+    <div class="panel">
+        <div class="panel-title">📌 日常任务（完成领奖励）</div>
+        <div class="task-item" onclick="finishTask('征兵1次', 1000, 2000)">
+            ✅ 征兵1次 | 奖励：银两1000+粮草2000
+        </div>
+        <div class="task-item" onclick="finishTask('攻城1次', 2000, 3000)">
+            ✅ 攻城1次 | 奖励：银两2000+粮草3000
+        </div>
+        <div class="task-item" onclick="finishTask('领取俸禄', 1500, 2500)">
+            ✅ 领取每日俸禄 | 奖励：银两1500+粮草2500
+        </div>
+        <div class="task-item" onclick="finishTask('联盟任务1次', 3000, 4000)">
+            ✅ 完成联盟任务1次 | 奖励：银两3000+粮草4000（需加入联盟）
+        </div>
+    </div>
+    <button class="btn" onclick="lingquTaskReward()">🎁 领取已完成任务奖励</button>
+</div>
+
+<script>
+// 玩家数据（复刻QQ家园版初始数据）
+let player = JSON.parse(localStorage.getItem("qq_zfx")) || {
+    name: "逍遥主公",
+    level: 1,
+    exp: 0,
+    bingli: 500,
+    maxBingli: 500,
+    yinliang: 10000,
+    liangcao: 20000,
+    zhanGong: 0,
+    shengWang: 0,
+    city: "新手村",
+    tili: 100,
+    fendiLevel: 1,
+    jiangjun: [],
+    lianmeng: "",
+    finishedTasks: []
+};
+
+// 刷新玩家信息
+function updatePlayerInfo() {
+    document.getElementById("username").textContent = player.name;
+    document.getElementById("level").textContent = player.level;
+    document.getElementById("exp").textContent = player.exp;
+    document.getElementById("bingli").textContent = `${player.bingli}/${player.maxBingli}`;
+    document.getElementById("yinliang").textContent = player.yinliang;
+    document.getElementById("liangcao").textContent = player.liangcao;
+    document.getElementById("zhanGong").textContent = player.zhanGong;
+    document.getElementById("shengWang").textContent = player.shengWang;
+    document.getElementById("city").textContent = player.city;
+    document.getElementById("tili").textContent = `${player.tili}/100`;
+    
+    // 刷新武将列表
+    let jiangjunHtml = player.jiangjun.length > 0 ? "" : "暂无武将，快去招募吧！";
+    player.jiangjun.forEach((jj, idx) => {
+        jiangjunHtml += `${idx+1}. ${jj.type === 'blue' ? '[蓝将]' : '[紫将]'}${jj.name} | 攻击：${jj.atk} | 等级：${jj.level}<br>`;
+    });
+    document.getElementById("jiangjunList").innerHTML = jiangjunHtml;
+    
+    // 刷新联盟信息
+    document.getElementById("lianmengInfo").textContent = player.lianmeng || "暂未加入联盟";
+    
+    // 保存数据
+    localStorage.setItem("qq_zfx", JSON.stringify(player));
+}
+
+// 页面切换
+function showPage(pageId) {
+    document.querySelectorAll(".page").forEach(p => p.classList.remove("active"));
+    document.getElementById(pageId).classList.add("active");
+}
+
+// 封地功能
+function zhaobing() {
+    if (player.liangcao >= 1000) {
+        player.liangcao -= 1000;
+        player.bingli = Math.min(player.bingli + 100, player.maxBingli);
+        alert(`✅ 征兵成功！\n兵力+100（当前：${player.bingli}/${player.maxBingli}）\n剩余粮草：${player.liangcao}`);
+        updatePlayerInfo();
+    } else {
+        alert("❌ 粮草不足！当前粮草：" + player.liangcao + "（需要1000）");
+    }
+}
+
+function shengjiFendi() {
+    if (player.yinliang >= 5000) {
+        player.yinliang -= 5000;
+        player.fendiLevel += 1;
+        player.maxBingli += 200; // 封地升级增加兵力上限
+        player.level += 1; // 封地升级同步主公等级
+        player.exp += 500;
+        alert(`🎉 封地升级成功！\n封地Lv.${player.fendiLevel} | 主公Lv.${player.level}\n兵力上限+200（当前：${player.maxBingli}）\n经验+500`);
+        updatePlayerInfo();
+    } else {
+        alert("❌ 银两不足！当前银两：" + player.yinliang + "（需要5000）");
+    }
+}
+
+function lingquFengLu() {
+    player.yinliang += 2000;
+    alert(`💰 领取俸禄成功！\n银两+2000（当前：${player.yinliang}）`);
+    updatePlayerInfo();
+}
+
+function huifuBingLi() {
+    if (player.liangcao >= 5000) {
+        player.liangcao -= 5000;
+        player.bingli = player.maxBingli;
+        alert(`❤️ 修复城墙成功！\n兵力已回满（${player.bingli}/${player.maxBingli}）\n剩余粮草：${player.liangcao}`);
+        updatePlayerInfo();
+    } else {
+        alert("❌ 粮草不足！当前粮草：" + player.liangcao + "（需要5000）");
+    }
+}
+
+// 招贤馆功能
+function zhaomuLanJiang() {
+    if (player.yinliang >= 10000) {
+        player.yinliang -= 10000;
+        const jiangjunNames = ["张辽", "张郃", "徐晃", "乐进", "于禁"];
+        const randomName = jiangjunNames[Math.floor(Math.random() * jiangjunNames.length)];
+        player.jiangjun.push({
+            name: randomName,
+            type: "blue",
+            atk: 500 + player.level * 50,
+            level: 1
+        });
+        alert(`🔵 招募蓝将成功！\n获得：${randomName} | 攻击+500\n剩余银两：${player.yinliang}`);
+        updatePlayerInfo();
+    } else {
+        alert("❌ 银两不足！当前银两：" + player.yinliang + "（需要10000）");
+    }
+}
+
+function zhaomuZiJiang() {
+    if (player.yinliang >= 50000 && player.level >= 10) {
+        player.yinliang -= 50000;
+        const jiangjunNames = ["关羽", "张飞", "赵云", "马超", "黄忠"];
+        const randomName = jiangjunNames[Math.floor(Math.random() * jiangjunNames.length)];
+        player.jiangjun.push({
+            name: randomName,
+            type: "purple",
+            atk: 2000 + player.level * 100,
+            level: 1
+        });
+        alert(`🟣 招募紫将成功！\n获得：${randomName} | 攻击+2000\n剩余银两：${player.yinliang}`);
+        updatePlayerInfo();
+    } else if (player.level < 10) {
+        alert("❌ 等级不足！需要等级10才能招募紫将（当前Lv." + player.level + "）");
+    } else {
+        alert("❌ 银两不足！当前银两：" + player.yinliang + "（需要50000）");
+    }
+}
+
+function peiyangJiangJun() {
+    if (player.jiangjun.length === 0) {
+        alert("❌ 暂无武将可培养！先去招贤馆招募武将");
+        return;
+    }
+    if (player.yinliang >= 20000) {
+        player.yinliang -= 20000;
+        player.jiangjun.forEach(jj => {
+            jj.atk *= 1.1; // 攻击+10%
+            jj.level += 1;
+        });
+        alert(`⚡ 培养武将成功！\n所有武将攻击+10% | 等级+1\n剩余银两：${player.yinliang}`);
+        updatePlayerInfo();
+    } else {
+        alert("❌ 银两不足！当前银两：" + player.yinliang + "（需要20000）");
+    }
+}
+
+function checkJiangJun() {
+    if (player.jiangjun.length === 0) {
+        alert("👨‍✈️ 我的武将：暂无武将");
+    } else {
+        let msg = "👨‍✈️ 我的武将列表：\n";
+        player.jiangjun.forEach((jj, idx) => {
+            msg += `${idx+1}. ${jj.type === 'blue' ? '[蓝将]' : '[紫将]'}${jj.name} | 攻击：${jj.atk} | 等级：${jj.level}\n`;
+        });
+        alert(msg);
+    }
+}
+
+// 征战功能
+function gongDa(cityName, costTili, rewardYinliang) {
+    const needLevel = cityName.includes("新手村") ? 1 : 
+                      cityName.includes("临淄") ? 5 : 
+                      cityName.includes("濮阳") ? 10 : 20;
+    
+    if (player.level < needLevel) {
+        alert(`❌ 等级不足！攻打${cityName}需要Lv.${needLevel}（当前Lv.${player.level}）`);
+        return;
+    }
+    if (player.tili >= costTili) {
+        player.tili -= costTili;
+        player.yinliang += rewardYinliang;
+        player.zhanGong += rewardYinliang / 10;
+        player.exp += rewardYinliang / 2;
+        player.city = cityName.split("·")[1];
+        alert(`⚔️ 攻打${cityName}成功！\n消耗${costTili}体力 | 剩余体力：${player.tili}\n奖励：银两${rewardYinliang}+战功${rewardYinliang/10}\n当前城池：${player.city}`);
+        updatePlayerInfo();
+    } else {
+        alert(`❌ 体力不足！攻打${cityName}需要${costTili}体力（当前：${player.tili}）`);
+    }
+}
+
+function huifuTiLi() {
+    if (player.yinliang >= 1000) {
+        player.yinliang -= 1000;
+        player.tili = 100;
+        alert(`❤️ 体力恢复成功！\n体力已回满（100/100）\n剩余银两：${player.yinliang}`);
+        updatePlayerInfo();
+    } else {
+        alert("❌ 银两不足！当前银两：" + player.yinliang + "（需要1000）");
+    }
+}
+
+// 联盟功能
+function createLianMeng() {
+    if (player.yinliang >= 100000 && player.level >= 10) {
+        const lianmengName = prompt("🏗️ 请输入联盟名称：", "义薄云天");
+        if (lianmengName && lianmengName.trim()) {
+            player.yinliang -= 100000;
+            player.lianmeng = lianmengName;
+            alert(`🏗️ 创建联盟成功！\n联盟名称：${lianmengName}\n剩余银两：${player.yinliang}`);
+            updatePlayerInfo();
+        }
+    } else if (player.level < 10) {
+        alert("❌ 等级不足！需要等级10才能创建联盟（当前Lv." + player.level + "）");
+    } else {
+        alert("❌ 银两不足！当前银两：" + player.yinliang + "（需要100000）");
+    }
+}
+
+function joinLianMeng() {
+    if (player.lianmeng) {
+        alert(`❌ 你已加入联盟：${player.lianmeng}，无法重复加入`);
+        return;
+    }
+    player.lianmeng = "义薄云天";
+    alert(`➕ 加入联盟成功！\n联盟名称：义薄云天\n每日可完成联盟任务获得奖励`);
+    updatePlayerInfo();
+}
+
+function lianMengTask() {
+    if (!player.lianmeng) {
+        alert("❌ 暂未加入联盟！先去加入联盟再完成任务");
+        return;
+    }
+    player.shengWang += 500;
+    player.yinliang += 5000;
+    alert(`📌 联盟任务完成！\n奖励：声望+500+银两5000\n当前声望：${player.shengWang}`);
+    updatePlayerInfo();
+}
+
+function lianMengTech() {
+    if (!player.lianmeng) {
+        alert("❌ 暂未加入联盟！先去加入联盟解锁科技");
+        return;
+    }
+    alert(`🔬 联盟科技效果：\n1. 资源产出+10%\n2. 武将攻击+5%\n3. 攻城战功+10%`);
+}
+
+// 市集功能
+function maiLiangCao() {
+    if (player.liangcao >= 10000) {
+        player.liangcao -= 10000;
+        player.yinliang += 5000;
+        alert(`🌾 卖粮草成功！\n卖出10000粮草 | 获得5000银两\n剩余粮草：${player.liangcao} | 剩余银两：${player.yinliang}`);
+        updatePlayerInfo();
+    } else {
+        alert("❌ 粮草不足！当前粮草：" + player.liangcao + "（需要10000）");
+    }
+}
+
+function maiYinLiang() {
+    if (player.yinliang >= 5000) {
+        player.yinliang -= 5000;
+        player.liangcao += 8000;
+        alert(`💰 买粮草成功！\n花费5000银两 | 获得8000粮草\n剩余银两：${player.yinliang} | 剩余粮草：${player.liangcao}`);
+        updatePlayerInfo();
+    } else {
+        alert("❌ 银两不足！当前银两：" + player.yinliang + "（需要5000）");
+    }
+}
+
+function maiZhanGong() {
+    if (player.zhanGong >= 1000) {
+        player.zhanGong -= 1000;
+        player.yinliang += 10000;
+        alert(`🎖️ 战功兑换成功！\n消耗1000战功 | 获得10000银两\n剩余战功：${player.zhanGong} | 剩余银两：${player.yinliang}`);
+        updatePlayerInfo();
+    } else {
+        alert("❌ 战功不足！当前战功：" + player.zhanGong + "（需要1000）");
+    }
+}
+
+function maiShengWang() {
+    if (player.shengWang >= 1000) {
+        player.shengWang -= 1000;
+        alert(`🏆 声望兑换成功！\n消耗1000声望 | 获得紫将碎片*1\n累计紫将碎片：1\n（碎片满10个可兑换紫将）`);
+        updatePlayerInfo();
+    } else {
+        alert("❌ 声望不足！当前声望：" + player.shengWang + "（需要1000）");
+    }
+}
+
+// 日常任务功能
+function finishTask(taskName, rewardYl, rewardLc) {
+    if (player.finishedTasks.includes(taskName)) {
+        alert(`❌ 任务「${taskName}」已完成，今日无法重复完成`);
+        return;
+    }
+    player.finishedTasks.push(taskName);
+    alert(`✅ 完成任务「${taskName}」！\n可领取：银两${rewardYl}+粮草${rewardLc}`);
+    updatePlayerInfo();
+}
+
+function lingquTaskReward() {
+    if (player.finishedTasks.length === 0) {
+        alert("❌ 暂无已完成任务可领取奖励！");
+        return;
+    }
+    let totalYl = 0, totalLc = 0;
+    player.finishedTasks.forEach(task => {
+        if (task === "征兵1次") { totalYl += 1000; totalLc += 2000; }
+        if (task === "攻城1次") { totalYl += 2000; totalLc += 3000; }
+        if (task === "领取俸禄") { totalYl += 1500; totalLc += 2500; }
+        if (task === "联盟任务1次") { totalYl += 3000; totalLc += 4000; }
+    });
+    player.yinliang += totalYl;
+    player.liangcao += totalLc;
+    alert(`🎁 领取任务奖励成功！\n总计获得：银两${totalYl}+粮草${totalLc}\n剩余银两：${player.yinliang} | 剩余粮草：${player.liangcao}`);
+    player.finishedTasks = []; // 清空已完成任务
+    updatePlayerInfo();
+}
+
+// 初始化游戏
+window.onload = function() {
+    updatePlayerInfo();
+    setTimeout(() => {
+        alert("🎮 QQ家园·争锋天下 复刻版\n梦回2010年的经典文字游戏！\n\n新手攻略：\n1. 先升级封地提升兵力上限\n2. 招募武将增强战斗力\n3. 攻城略地获取更多资源");
+    }, 1000);
+};
+</script>
+</body>
+</html>
